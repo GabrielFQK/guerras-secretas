@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Troque os dois e-mails abaixo pelos de vocês (tudo minúsculo)
+    function leitor1() { return request.auth != null && request.auth.token.email == 'EMAIL_DO_LEITOR_1'; }
+    function leitor2() { return request.auth != null && request.auth.token.email == 'EMAIL_DO_LEITOR_2'; }
+
+    match /progress/{docId} {
+      // os dois podem ver tudo
+      allow read: if leitor1() || leitor2();
+      // cada um só grava o próprio progresso
+      allow create, update: if (leitor1() && docId.matches('r1_.*') && request.resource.data.r == 'r1')
+                            || (leitor2() && docId.matches('r2_.*') && request.resource.data.r == 'r2');
+      allow delete: if false;
+    }
+  }
+}
